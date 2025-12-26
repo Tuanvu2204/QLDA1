@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nguyen Tat Thanh University - E-Learning</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CẤU HÌNH CHUNG --- */
+        body { font-family: 'Roboto', sans-serif; transition: background 0.5s ease; min-height: 100vh; }
+        .hidden { display: none !important; }
+
+        /* --- LOGIN CSS --- */
+        body.bg-cover { background: url('Cover.png') no-repeat center center fixed; background-size: cover; }
+        body.bg-cover::before { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.4); z-index: -1; }
+        .glass-card { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px; color: white; padding: 30px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+        .glass-input { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); color: white; border-radius: 30px; padding-left: 20px; }
+        .glass-input::placeholder { color: rgba(255, 255, 255, 0.8); }
+        .glass-input:focus { background: rgba(255, 255, 255, 0.3); color: white; outline: none; box-shadow: none; }
+
+        /* --- MAIN INTERFACE CSS --- */
+        body.bg-sky { background-color: #A1F2F6; background-image: linear-gradient(to bottom, #A1F2F6 0%, #C8FAFC 100%); }
+        .custom-navbar { background-color: #EA4C4C; border-radius: 50px; padding: 10px 20px; margin-top: 20px; box-shadow: 0 4px 0px #C0392B; position: relative; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; }
+        .custom-navbar::after { content: ''; position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px; border: 1px dashed rgba(255, 255, 255, 0.4); border-radius: 45px; pointer-events: none; }
+        .nav-item-custom { color: white; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 1.1rem; text-decoration: none; padding: 10px 15px; display: flex; align-items: center; gap: 8px; cursor: pointer; z-index: 2; transition: transform 0.2s; border: none; background: none; }
+        .nav-item-custom:hover { transform: scale(1.05); color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        
+        .dropdown-menu { border-radius: 15px; border: none; box-shadow: 0 5px 15px rgba(0,0,0,0.2); margin-top: 10px !important; }
+        .dropdown-item { padding: 10px 20px; font-weight: 500; }
+        .dropdown-item:hover { background-color: #f0f0f0; }
+
+        .cloud { position: fixed; bottom: 0; left: 0; width: 100%; height: 150px; background: url('https://freepngimg.com/thumb/cloud/7-cloud-png-image.png') repeat-x bottom center; background-size: contain; opacity: 0.6; pointer-events: none; z-index: -1; }
+        .main-container { max-width: 1000px; margin: 0 auto; padding-bottom: 50px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .question-box { background: #fff; padding: 25px; border-radius: 15px; border-bottom: 4px solid #ddd; margin-bottom: 20px; }
+        .logo-area { text-align: center; margin-bottom: 10px; }
+        .logo-text { font-family: 'Roboto', sans-serif; font-size: 2.2rem; color: #D32F2F; font-weight: 800; text-transform: uppercase; text-shadow: 1px 1px white; letter-spacing: 1px; }
+        .slogan { color: #0d6efd; font-family: 'Fredoka', sans-serif; font-size: 1.1rem; margin-top: -5px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* --- CONTACT & FOOTER CSS --- */
+        .contact-box { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; transition: transform 0.3s; }
+        .contact-box:hover { transform: translateY(-5px); }
+        .contact-icon { font-size: 2.5rem; color: #EA4C4C; margin-bottom: 15px; }
+        
+        .footer { background-color: #0d6efd; color: white; padding: 20px 0; margin-top: 50px; text-align: center; border-radius: 20px 20px 0 0; position: relative; z-index: 10; }
+        .footer a { color: white; text-decoration: none; font-weight: bold; }
+
+        /* --- PROFILE MODAL CSS --- */
+        .profile-dark-bg { background-color: #1a1a1a; color: #ccc; }
+        .profile-header-text { color: #888; text-transform: uppercase; font-weight: bold; font-size: 0.9rem; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 15px; margin-top: 15px;}
+        .profile-label { color: #888; font-size: 0.8rem; margin-bottom: 2px; }
+        .form-control-dark { background-color: #2b2b2b; border: 1px solid #444; color: #fff; font-size: 0.9rem; padding: 5px 10px; border-radius: 5px; }
+        .form-control-dark:focus { background-color: #333; border-color: #666; color: #fff; box-shadow: none; }
+        .form-control-dark::placeholder { color: #555; }
+        .form-control-dark[readonly] { background-color: #1a1a1a; border: none; padding-left: 0; color: #D32F2F; font-weight: bold; font-size: 1rem; }
+        .avatar-circle { width: 100px; height: 100px; border-radius: 50%; border: 3px solid white; object-fit: cover; margin-bottom: 10px; }
+        .modal-close-btn-white { filter: invert(1); }
+    </style>
+</head>
+
+<body class="bg-cover">
+
+    <div id="auth-section" class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+        <div class="col-md-5 col-lg-4">
+            <div class="glass-card text-center">
+                <div class="mb-4">
+                    <img src="LogoNIIE.jpg" style="height: 80px;" class="mb-2 rounded-circle"> 
+                    <h5 class="fw-bold mt-2">CỔNG ĐĂNG NHẬP</h5>
+                </div>
+                <div id="login-form">
+                    <div class="mb-3"><input type="text" id="login-username" class="form-control glass-input" placeholder="Tên đăng nhập/MSSV"></div>
+                    <div class="mb-3"><input type="password" id="login-password" class="form-control glass-input" placeholder="Mật khẩu"></div>
+                    <button class="btn btn-primary w-100 rounded-pill py-2 fw-bold" onclick="handleLogin()">ĐĂNG NHẬP</button>
+                    <p class="mt-3 small">Chưa có tài khoản? <a href="#" class="text-warning fw-bold text-decoration-none" onclick="toggleAuth()">Đăng ký ngay</a></p>
+                </div>
+                <div id="register-form" class="hidden">
+                    <div class="mb-3"><input type="text" id="reg-fullname" class="form-control glass-input" placeholder="Họ và Tên"></div>
+                    <div class="mb-3"><input type="text" id="reg-username" class="form-control glass-input" placeholder="Tên đăng nhập/MSSV"></div>
+                    <div class="mb-3"><input type="password" id="reg-password" class="form-control glass-input" placeholder="Mật khẩu mới"></div>
+                    <button class="btn btn-success w-100 rounded-pill py-2 fw-bold" onclick="handleRegister()">ĐĂNG KÝ</button>
+                    <p class="mt-3 small">Đã có tài khoản? <a href="#" class="text-warning fw-bold text-decoration-none" onclick="toggleAuth()">Quay lại</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-interface" class="hidden">
+        <div class="container pt-3">
+            <div class="logo-area">
+                <div class="logo-text"><i class="fa-solid fa-graduation-cap"></i> NGUYEN TAT THANH <span class="text-warning">UNIVERSITY</span></div>
+                <div class="slogan">Learning Global - Global Success</div>
+            </div>
+        
+            <div class="custom-navbar">
+                <a class="nav-item-custom" onclick="showSection('review')"><i class="fa-solid fa-briefcase nav-icon"></i> LỚP HỌC</a>
+                <a class="nav-item-custom" onclick="showSection('practice')"><i class="fa-solid fa-stopwatch nav-icon"></i> KIỂM TRA</a>
+                <a class="nav-item-custom" onclick="showSection('exam')"><i class="fa-solid fa-trophy nav-icon"></i> THI ĐẤU</a>
+                <a class="nav-item-custom" onclick="showSection('register-course')"><i class="fa-solid fa-pen-to-square nav-icon"></i> ĐĂNG KÝ</a>
+                <a class="nav-item-custom" onclick="showSection('contact')"><i class="fa-solid fa-address-book nav-icon"></i> LIÊN HỆ</a>
+                
+                <div class="dropdown">
+                    <button class="nav-item-custom dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-face-smile nav-icon"></i> <span id="user-display-name">CHÀO BẠN</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#" onclick="showProfileModal()"><i class="fa-solid fa-user"></i> Thông tin cá nhân</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="showChangePassModal()"><i class="fa-solid fa-key"></i> Đổi mật khẩu</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-container mt-4 px-3">
+            
+            <div id="review-section" class="main-content">
+                <div class="row justify-content-center">
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 p-4 text-center border-danger shadow-sm">
+                            <i class="fa-solid fa-star text-danger display-1 mb-3"></i>
+                            <h3 class="fw-bold text-danger">Tư Tưởng Hồ Chí Minh</h3>
+                            <p class="text-secondary">Hệ thống quan điểm toàn diện và sâu sắc về những vấn đề cơ bản của cách mạng Việt Nam.</p>
+                            <a href="TTHCM.pdf" target="_blank" class="btn btn-danger rounded-pill mt-3 px-4 py-2 fw-bold">
+                                <i class="fa-solid fa-book-open me-2"></i> Đọc Tài Liệu
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="practice-section" class="main-content hidden">
+                <div class="card p-4">
+                    <h3 class="text-center text-primary fw-bold mb-4">Ngân Hàng Câu Hỏi TTHCM (60 Câu)</h3>
+                    <div id="practice-container" style="max-height: 600px; overflow-y: auto; padding-right: 10px;"></div>
+                </div>
+            </div>
+
+            <div id="exam-section" class="main-content hidden">
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="text-danger fw-bold m-0">THI KẾT THÚC HỌC PHẦN</h3>
+                        <div class="bg-danger text-white px-3 py-2 rounded-pill fw-bold" style="font-size: 1.2rem; min-width: 100px; text-align: center;" id="timer">60:00</div>
+                    </div>
+                    <div id="exam-intro" class="text-center py-5">
+                        <i class="fa-solid fa-scroll text-warning display-1 mb-3"></i>
+                        <h4>Môn Thi: Tư Tưởng Hồ Chí Minh</h4>
+                        <p class="lead">Thời gian: <strong>60 phút</strong> | Số câu: <strong>60 câu</strong></p>
+                        <button class="btn btn-danger btn-lg rounded-pill px-5 fw-bold shadow" onclick="startExam()">VÀO THI NGAY</button>
+                    </div>
+                    <div id="exam-questions" class="hidden" style="max-height: 600px; overflow-y: auto; padding-right: 10px;"></div>
+                    <button id="submit-exam-btn" class="btn btn-primary w-100 rounded-pill fw-bold mt-4 hidden" onclick="submitExam()">NỘP BÀI</button>
+                </div>
+            </div>
+
+            <div id="register-course-section" class="main-content hidden">
+                <div class="card p-4 border-warning">
+                    <div class="text-center mb-4">
+                        <i class="fa-solid fa-pen-nib text-warning display-3 mb-3"></i>
+                        <h3 class="fw-bold text-uppercase">Đăng Ký Khóa Ôn Luyện</h3>
+                        <p class="text-muted">Môn học: <strong class="text-danger">Tư Tưởng Hồ Chí Minh</strong></p>
+                    </div>
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="alert alert-info">
+                                <i class="fa-solid fa-circle-info"></i> Thông tin của bạn sẽ được tự động điền từ hồ sơ. Vui lòng kiểm tra kỹ trước khi đăng ký.
+                            </div>
+                            <form id="course-reg-form">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Họ và Tên:</label>
+                                    <input type="text" id="reg-course-name" class="form-control" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">MSSV:</label>
+                                    <input type="text" id="reg-course-mssv" class="form-control" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Email:</label>
+                                    <input type="text" id="reg-course-email" class="form-control" placeholder="Nhập email nhận thông báo">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Số điện thoại:</label>
+                                    <input type="text" id="reg-course-phone" class="form-control" placeholder="Nhập số điện thoại liên hệ">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Chọn lớp ôn tập:</label>
+                                    <select class="form-select">
+                                        <option selected>Lớp Ôn Tập TTHCM - K23 (Sáng T7)</option>
+                                        <option>Lớp Ôn Tập TTHCM - K23 (Chiều CN)</option>
+                                        <option>Lớp Cấp Tốc (Tối 2-4-6)</option>
+                                    </select>
+                                </div>
+                                <button type="button" class="btn btn-warning w-100 fw-bold text-white py-2 rounded-pill" onclick="submitCourseRegistration()">XÁC NHẬN ĐĂNG KÝ</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="contact-section" class="main-content hidden">
+                <div class="text-center mb-5">
+                    <h2 class="fw-bold text-primary">THÔNG TIN LIÊN HỆ</h2>
+                    <p class="text-secondary">Chúng tôi luôn sẵn sàng hỗ trợ bạn</p>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="contact-box text-center h-100">
+                            <i class="fa-solid fa-envelope contact-icon"></i>
+                            <h5>Email Hỗ Trợ</h5>
+                            <p class="mb-0 fw-bold text-primary">2311555678@nttu.edu.vn</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="contact-box text-center h-100">
+                            <i class="fa-solid fa-phone-volume contact-icon"></i>
+                            <h5>Hotline / Zalo</h5>
+                            <p class="mb-0 fw-bold text-danger">0817.857.316</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="contact-box text-center h-100">
+                            <i class="fa-solid fa-location-dot contact-icon"></i>
+                            <h5>Địa Chỉ</h5>
+                            <p class="mb-0">Trường ĐH Nguyễn Tất Thành<br><strong>Viện Đào Tạo Quốc Tế NIIE</strong></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card mt-4 p-3 text-center">
+                    <p class="mb-0 fst-italic">Giờ làm việc: Thứ 2 - Thứ 6 (07:30 - 17:00)</p>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="footer">
+            <div class="container">
+                <p class="mb-1">© 2025 Nguyen Tat Thanh University - NIIE E-Learning</p>
+                <p class="mb-0 small">Thiết kế bởi: <a href="#">Tuấn Vũ</a> | <a href="#" onclick="showSection('contact')">Liên Hệ Ngay</a></p>
+            </div>
+        </div>
+
+        <div class="cloud"></div>
+    </div>
+
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content profile-dark-bg">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title fw-bold">Cập Nhật Hồ Sơ Sinh Viên</h5>
+                    <button type="button" class="btn-close modal-close-btn-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="profile-header-text">1. Thông tin học vấn</div>
+                    <div class="row mb-3">
+                        <div class="col-md-3 text-center">
+                            <img src="" class="avatar-circle" id="p-avatar">
+                            <input type="text" class="form-control-dark text-center w-100 mb-1" id="p-mssv" readonly>
+                            <input type="text" class="form-control-dark text-center w-100" id="p-name" readonly>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="row g-2">
+                                <div class="col-6"><div class="profile-label">Lớp học:</div><input type="text" id="inp-class" class="form-control form-control-dark"></div>
+                                <div class="col-6"><div class="profile-label">Mã hồ sơ:</div><input type="text" id="inp-profile-id" class="form-control form-control-dark"></div>
+                                <div class="col-6"><div class="profile-label">Bậc đào tạo:</div><input type="text" id="inp-level" class="form-control form-control-dark" value="Đại học NIIE"></div>
+                                <div class="col-6"><div class="profile-label">Cơ sở:</div><input type="text" id="inp-campus" class="form-control form-control-dark" value="Cơ sở 1"></div>
+                                <div class="col-6"><div class="profile-label">Ngành:</div><input type="text" id="inp-major" class="form-control form-control-dark"></div>
+                                <div class="col-6"><div class="profile-label">Chuyên ngành:</div><input type="text" id="inp-spec" class="form-control form-control-dark"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-header-text">2. Thông tin cá nhân</div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4"><div class="profile-label">Ngày sinh:</div><input type="text" id="inp-dob" class="form-control form-control-dark"></div>
+                        <div class="col-md-4"><div class="profile-label">Dân tộc:</div><input type="text" id="inp-nation" class="form-control form-control-dark"></div>
+                        <div class="col-md-4"><div class="profile-label">Tôn giáo:</div><input type="text" id="inp-religion" class="form-control form-control-dark"></div>
+                        <div class="col-md-4"><div class="profile-label">Số CCCD:</div><input type="text" id="inp-cccd" class="form-control form-control-dark"></div>
+                        <div class="col-md-4"><div class="profile-label">Điện thoại:</div><input type="text" id="inp-phone" class="form-control form-control-dark"></div>
+                        <div class="col-md-4"><div class="profile-label">Email:</div><input type="text" id="inp-email" class="form-control form-control-dark"></div>
+                        <div class="col-12"><div class="profile-label">Địa chỉ liên hệ:</div><input type="text" id="inp-address" class="form-control form-control-dark"></div>
+                    </div>
+                    <div class="profile-header-text">3. Quan hệ gia đình</div>
+                    <div class="row g-3">
+                        <div class="col-md-6 border-end border-secondary">
+                            <h6 class="text-white small mb-2"><i class="fa-solid fa-user-tie"></i> THÔNG TIN CHA</h6>
+                            <div class="mb-2"><input type="text" id="inp-dad-name" class="form-control form-control-dark"></div>
+                            <div class="mb-2"><input type="text" id="inp-dad-job" class="form-control form-control-dark"></div>
+                            <div class="mb-2"><input type="text" id="inp-dad-phone" class="form-control form-control-dark"></div>
+                        </div>
+                        <div class="col-md-6 ps-md-4">
+                            <h6 class="text-white small mb-2"><i class="fa-solid fa-user"></i> THÔNG TIN MẸ</h6>
+                            <div class="mb-2"><input type="text" id="inp-mom-name" class="form-control form-control-dark"></div>
+                            <div class="mb-2"><input type="text" id="inp-mom-job" class="form-control form-control-dark"></div>
+                            <div class="mb-2"><input type="text" id="inp-mom-phone" class="form-control form-control-dark"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary fw-bold" onclick="saveProfileData()"><i class="fa-solid fa-save"></i> LƯU HỒ SƠ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="changePassModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Đổi Mật Khẩu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3"><input type="password" class="form-control" placeholder="Mật khẩu cũ"></div>
+                    <div class="mb-3"><input type="password" class="form-control" placeholder="Mật khẩu mới"></div>
+                    <div class="mb-3"><input type="password" class="form-control" placeholder="Xác nhận mật khẩu mới"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="alert('Tính năng đang phát triển!')">Cập nhật</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-modal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <h3 class="text-primary fw-bold">KẾT QUẢ BÀI THI</h3>
+                <h1 class="display-3 fw-bold text-danger my-3" id="score-display">0/60</h1>
+                <p class="lead" id="score-message"></p>
+                <button class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const DB_USERS_KEY = 'quiz_niie_users_v3'; 
+        const DB_SESSION_KEY = 'quiz_niie_session_v3'; 
+        
+        // --- NGÂN HÀNG 60 CÂU HỎI ÔN TẬP (TƯ TƯỞNG HỒ CHÍ MINH) ---
+        const questionBank = [
+            { id: 1, text: "Nguyễn Tất Thành ra đi tìm đường cứu nước vào ngày tháng năm nào?", options: ["05/06/1911", "19/05/1890", "03/02/1930"], correct: 0 },
+            { id: 2, text: "Bác Hồ đọc Tuyên ngôn Độc lập tại đâu?", options: ["Bến Nhà Rồng", "Quảng trường Ba Đình", "Pác Bó"], correct: 1 },
+            { id: 3, text: "Cốt lõi của tư tưởng Hồ Chí Minh là gì?", options: ["Độc lập dân tộc gắn liền với CNXH", "Kinh tế thị trường", "Hội nhập quốc tế"], correct: 0 },
+            { id: 4, text: "UNESCO công nhận Hồ Chí Minh là danh nhân văn hóa năm nào?", options: ["1987", "1990", "1969"], correct: 0 },
+            { id: 5, text: "Tác phẩm 'Bản án chế độ thực dân Pháp' xuất bản lần đầu ở đâu?", options: ["Hà Nội", "Paris", "Mát-xcơ-va"], correct: 1 },
+            { id: 6, text: "Nguyễn Ái Quốc gửi 'Yêu sách của nhân dân An Nam' năm nào?", options: ["1919", "1920", "1925"], correct: 0 },
+            { id: 7, text: "Bác Hồ sinh ra ở tỉnh nào?", options: ["Hà Tĩnh", "Nghệ An", "Thanh Hóa"], correct: 1 },
+            { id: 8, text: "Nguyễn Tất Thành dạy học ở trường nào trước khi ra đi?", options: ["Quốc học Huế", "Dục Thanh", "Bưởi"], correct: 1 },
+            { id: 9, text: "Hồ Chí Minh tiếp thu sơ thảo luận cương của Lênin năm nào?", options: ["1920", "1921", "1930"], correct: 0 },
+            { id: 10, text: "Tên gọi 'Hồ Chí Minh' được sử dụng chính thức từ năm nào?", options: ["1941", "1942", "1945"], correct: 1 },
+            { id: 11, text: "Bác Hồ về nước trực tiếp lãnh đạo cách mạng vào năm nào?", options: ["1930", "1941", "1945"], correct: 1 },
+            { id: 12, text: "Nơi Bác Hồ đặt chân đầu tiên khi về nước năm 1941?", options: ["Tân Trào", "Pác Bó", "Hà Nội"], correct: 1 },
+            { id: 13, text: "Tác phẩm 'Đường Kách mệnh' xuất bản năm nào?", options: ["1925", "1927", "1930"], correct: 1 },
+            { id: 14, text: "Tổ chức tiền thân của Đảng Cộng sản Việt Nam?", options: ["Hội Việt Nam Cách mạng Thanh niên", "Tâm Tâm Xã", "Đảng Lập Hiến"], correct: 0 },
+            { id: 15, text: "Đảng Cộng sản Việt Nam thành lập ngày nào?", options: ["03/02/1930", "02/09/1945", "19/05/1941"], correct: 0 },
+            { id: 16, text: "Câu nói: 'Không có gì quý hơn độc lập, tự do' ra đời năm nào?", options: ["1945", "1966", "1969"], correct: 1 },
+            { id: 17, text: "Thân phụ của Bác Hồ là ai?", options: ["Nguyễn Sinh Sắc", "Nguyễn Sinh Cung", "Nguyễn Sinh Khiêm"], correct: 0 },
+            { id: 18, text: "Thân mẫu của Bác Hồ là ai?", options: ["Hoàng Thị Loan", "Nguyễn Thị Thanh", "Lê Thị Huệ"], correct: 0 },
+            { id: 19, text: "Tên thật của Bác Hồ thời thơ ấu?", options: ["Nguyễn Sinh Cung", "Nguyễn Tất Thành", "Văn Ba"], correct: 0 },
+            { id: 20, text: "Bác Hồ lấy tên Văn Ba khi làm gì?", options: ["Dạy học", "Làm phụ bếp trên tàu", "Viết báo"], correct: 1 },
+            { id: 21, text: "Bác Hồ tham gia sáng lập Đảng nào tại Pháp?", options: ["Đảng Xã hội Pháp", "Đảng Cộng sản Pháp", "Đảng Lao động"], correct: 1 },
+            { id: 22, text: "Tờ báo 'Người cùng khổ' (Le Paria) do ai sáng lập?", options: ["Phan Bội Châu", "Nguyễn Ái Quốc", "Phan Chu Trinh"], correct: 1 },
+            { id: 23, text: "Phong trào Đông Du do ai khởi xướng?", options: ["Phan Bội Châu", "Phan Chu Trinh", "Nguyễn Thái Học"], correct: 0 },
+            { id: 24, text: "Vị lãnh tụ nào được Bác Hồ gọi là 'Người anh cả'?", options: ["Phan Bội Châu", "Lênin", "Tôn Trung Sơn"], correct: 1 },
+            { id: 25, text: "Hồ Chí Minh khẳng định: Cách mạng giải phóng dân tộc muốn thắng lợi phải đi theo?", options: ["Cách mạng tư sản", "Cách mạng vô sản", "Phong kiến"], correct: 1 },
+            { id: 26, text: "Luận điểm: 'Đoàn kết, đoàn kết, đại đoàn kết...' tiếp theo là gì?", options: ["Thành công, thành công, đại thành công", "Thắng lợi, thắng lợi, đại thắng lợi", "Vinh quang, vinh quang, đại vinh quang"], correct: 0 },
+            { id: 27, text: "Theo Hồ Chí Minh, lực lượng gốc của cách mạng là ai?", options: ["Công nhân", "Nông dân", "Công - Nông"], correct: 2 },
+            { id: 28, text: "Mặt trận Việt Minh thành lập năm nào?", options: ["1930", "1941", "1944"], correct: 1 },
+            { id: 29, text: "Đội Việt Nam Tuyên truyền Giải phóng quân thành lập ngày nào?", options: ["22/12/1944", "02/09/1945", "19/08/1945"], correct: 0 },
+            { id: 30, text: "Ai là người chỉ huy đầu tiên của Đội VN Tuyên truyền GPQ?", options: ["Võ Nguyên Giáp", "Phạm Văn Đồng", "Trường Chinh"], correct: 0 },
+            { id: 31, text: "Lời kêu gọi Toàn quốc kháng chiến phát đi năm nào?", options: ["1945", "1946", "1954"], correct: 1 },
+            { id: 32, text: "Chiến thắng Điện Biên Phủ diễn ra năm nào?", options: ["1945", "1954", "1975"], correct: 1 },
+            { id: 33, text: "Bác Hồ qua đời năm nào?", options: ["1968", "1969", "1970"], correct: 1 },
+            { id: 34, text: "Bác Hồ viết Di chúc trong bao nhiêu năm?", options: ["1 năm", "2 năm", "4 năm (1965-1969)"], correct: 2 },
+            { id: 35, text: "Theo Hồ Chí Minh, đạo đức cách mạng gồm mấy phẩm chất chính?", options: ["3", "4", "5"], correct: 1 },
+            { id: 36, text: "Cần, Kiệm, Liêm, Chính là phẩm chất của ai?", options: ["Người cách mạng", "Mọi người dân", "Cán bộ"], correct: 0 },
+            { id: 37, text: "Nguyên tắc cao nhất của Đảng là gì?", options: ["Tập trung dân chủ", "Tự phê bình", "Đoàn kết"], correct: 0 },
+            { id: 38, text: "Hồ Chí Minh xác định kẻ thù nguy hiểm nhất là gì?", options: ["Giặc ngoại xâm", "Giặc đói", "Chủ nghĩa cá nhân"], correct: 2 },
+            { id: 39, text: "Bác Hồ ví 'Người có tài mà không có đức' là gì?", options: ["Người vô dụng", "Người nguy hiểm", "Người thừa"], correct: 0 },
+            { id: 40, text: "Bác Hồ ví 'Người có đức mà không có tài' là gì?", options: ["Làm việc gì cũng khó", "Không làm được việc", "Vô dụng"], correct: 0 },
+            { id: 41, text: "Tên gọi 'Nguyễn Ái Quốc' xuất hiện lần đầu năm nào?", options: ["1911", "1919", "1941"], correct: 1 },
+            { id: 42, text: "Nguyễn Tất Thành rời bến cảng nào năm 1911?", options: ["Cảng Hải Phòng", "Cảng Nhà Rồng", "Cảng Đà Nẵng"], correct: 1 },
+            { id: 43, text: "Con tàu Bác Hồ làm phụ bếp tên là gì?", options: ["Latouche Tréville", "Titanic", "Vanguard"], correct: 0 },
+            { id: 44, text: "Năm 1923, Nguyễn Ái Quốc rời Pháp đi đâu?", options: ["Anh", "Trung Quốc", "Liên Xô"], correct: 2 },
+            { id: 45, text: "Tư tưởng Hồ Chí Minh hình thành qua mấy giai đoạn?", options: ["3", "4", "5"], correct: 2 },
+            { id: 46, text: "Theo Bác, muốn xây dựng CNXH trước hết cần có gì?", options: ["Con người XHCN", "Vốn đầu tư", "Máy móc"], correct: 0 },
+            { id: 47, text: "Đại hội Đảng lần thứ mấy chính thức nêu khái niệm Tư tưởng HCM?", options: ["VI (1986)", "VII (1991)", "VIII (1996)"], correct: 1 },
+            { id: 48, text: "Ngày truyền thống học sinh sinh viên Việt Nam?", options: ["09/01", "26/03", "20/11"], correct: 0 },
+            { id: 49, text: "Bác Hồ dạy thanh niên: 'Đâu cần thanh niên có, đâu khó...'", options: ["Có thanh niên", "Có Đảng", "Có Bác"], correct: 0 },
+            { id: 50, text: "Phong trào 'Ba sẵn sàng' phát động thời kỳ nào?", options: ["Chống Pháp", "Chống Mỹ", "Đổi mới"], correct: 1 },
+            { id: 51, text: "Câu nói 'Dân ta phải biết sử ta' là của ai?", options: ["Phan Bội Châu", "Hồ Chí Minh", "Võ Nguyên Giáp"], correct: 1 },
+            { id: 52, text: "Bác Hồ biết bao nhiêu ngoại ngữ?", options: ["Chỉ tiếng Anh", "Chỉ tiếng Pháp", "Nhiều ngoại ngữ (Anh, Pháp, Hoa, Nga...)"], correct: 2 },
+            { id: 53, text: "Thời gian Bác Hồ hoạt động ở nước ngoài là bao nhiêu năm?", options: ["15 năm", "20 năm", "30 năm"], correct: 2 },
+            { id: 54, text: "Bác Hồ từng bị chính quyền Tưởng Giới Thạch bắt giam ở đâu?", options: ["Quảng Đông", "Quảng Tây", "Vân Nam"], correct: 1 },
+            { id: 55, text: "Tác phẩm 'Nhật ký trong tù' được viết bằng chữ gì?", options: ["Chữ Nôm", "Chữ Quốc ngữ", "Chữ Hán"], correct: 2 },
+            { id: 56, text: "Vụ án 'Cương lĩnh chính trị' đầu tiên của Đảng do ai soạn thảo?", options: ["Trần Phú", "Nguyễn Ái Quốc", "Lê Hồng Phong"], correct: 1 },
+            { id: 57, text: "Tên trường học Bác Hồ từng dạy ở Phan Thiết?", options: ["Trường Dục Thanh", "Trường Bưởi", "Trường Đồng Khánh"], correct: 0 },
+            { id: 58, text: "Theo Hồ Chí Minh, nhà nước ta là nhà nước của ai?", options: ["Của dân, do dân, vì dân", "Của giai cấp công nhân", "Của trí thức"], correct: 0 },
+            { id: 59, text: "Chủ tịch Hồ Chí Minh giữ chức Chủ tịch nước từ năm nào?", options: ["1945", "1946", "1954"], correct: 1 },
+            { id: 60, text: "Ngày 2/9/1969 trùng với ngày nào Âm lịch?", options: ["19/5", "21/7", "03/02"], correct: 1 }
+        ];
+
+        let timerInterval;
+        let currentUser = null; 
+
+        window.onload = function() {
+            const savedSession = localStorage.getItem(DB_SESSION_KEY);
+            if (savedSession) { loginSuccess(JSON.parse(savedSession)); }
+        };
+
+        function toggleAuth() {
+            document.getElementById('login-form').classList.toggle('hidden');
+            document.getElementById('register-form').classList.toggle('hidden');
+        }
+
+        function loginSuccess(userObj) {
+            currentUser = userObj; 
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('main-interface').classList.remove('hidden');
+            document.body.classList.remove('bg-cover');
+            document.body.classList.add('bg-sky');
+
+            let displayName = userObj.fullname.split(' ').pop(); 
+            document.getElementById('user-display-name').innerText = "CHÀO " + displayName.toUpperCase();
+            
+            showSection('review');
+        }
+
+        function logout() {
+            localStorage.removeItem(DB_SESSION_KEY);
+            currentUser = null;
+            document.getElementById('main-interface').classList.add('hidden');
+            document.getElementById('auth-section').classList.remove('hidden');
+            document.body.classList.remove('bg-sky');
+            document.body.classList.add('bg-cover');
+            document.getElementById('login-password').value = "";
+        }
+
+        function handleRegister() {
+            const fullname = document.getElementById('reg-fullname').value.trim();
+            const user = document.getElementById('reg-username').value.trim();
+            const pass = document.getElementById('reg-password').value.trim();
+            if (!fullname || !user || !pass) { alert("Vui lòng nhập đủ thông tin!"); return; }
+
+            let users = JSON.parse(localStorage.getItem(DB_USERS_KEY)) || [];
+            if (users.find(u => u.username === user)) { alert("Tài khoản đã tồn tại!"); return; }
+
+            users.push({ fullname, username: user, password: pass, profile: {} });
+            localStorage.setItem(DB_USERS_KEY, JSON.stringify(users));
+            alert("Đăng ký thành công!");
+            toggleAuth();
+            document.getElementById('login-username').value = user;
+        }
+
+        function handleLogin() {
+            const userIn = document.getElementById('login-username').value.trim();
+            const passIn = document.getElementById('login-password').value.trim();
+            let users = JSON.parse(localStorage.getItem(DB_USERS_KEY)) || [];
+            const validUser = users.find(u => u.username === userIn && u.password === passIn);
+
+            if (validUser) {
+                localStorage.setItem(DB_SESSION_KEY, JSON.stringify(validUser));
+                loginSuccess(validUser);
+            } else { alert("Sai thông tin đăng nhập!"); }
+        }
+
+        // --- PROFILE LOGIC ---
+        function showProfileModal() {
+            document.getElementById('p-name').value = currentUser.fullname;
+            document.getElementById('p-mssv').value = currentUser.username;
+            document.getElementById('p-avatar').src = `https://ui-avatars.com/api/?name=${currentUser.fullname}&background=random&size=128`;
+            const p = currentUser.profile || {};
+            
+            document.getElementById('inp-class').value = p.class || '';
+            document.getElementById('inp-profile-id').value = p.profileId || '';
+            document.getElementById('inp-level').value = p.level || 'Đại học NIIE';
+            document.getElementById('inp-campus').value = p.campus || 'Cơ sở 1';
+            document.getElementById('inp-major').value = p.major || '';
+            document.getElementById('inp-spec').value = p.spec || '';
+            document.getElementById('inp-dob').value = p.dob || '';
+            document.getElementById('inp-nation').value = p.nation || '';
+            document.getElementById('inp-religion').value = p.religion || '';
+            document.getElementById('inp-cccd').value = p.cccd || '';
+            document.getElementById('inp-phone').value = p.phone || '';
+            document.getElementById('inp-email').value = p.email || '';
+            document.getElementById('inp-address').value = p.address || '';
+            document.getElementById('inp-dad-name').value = p.dadName || '';
+            document.getElementById('inp-dad-job').value = p.dadJob || '';
+            document.getElementById('inp-dad-phone').value = p.dadPhone || '';
+            document.getElementById('inp-mom-name').value = p.momName || '';
+            document.getElementById('inp-mom-job').value = p.momJob || '';
+            document.getElementById('inp-mom-phone').value = p.momPhone || '';
+
+            new bootstrap.Modal(document.getElementById('profileModal')).show();
+        }
+
+        function saveProfileData() {
+            if (!currentUser) return;
+            const newProfile = {
+                class: document.getElementById('inp-class').value,
+                profileId: document.getElementById('inp-profile-id').value,
+                level: document.getElementById('inp-level').value,
+                campus: document.getElementById('inp-campus').value,
+                major: document.getElementById('inp-major').value,
+                spec: document.getElementById('inp-spec').value,
+                dob: document.getElementById('inp-dob').value,
+                nation: document.getElementById('inp-nation').value,
+                religion: document.getElementById('inp-religion').value,
+                cccd: document.getElementById('inp-cccd').value,
+                phone: document.getElementById('inp-phone').value,
+                email: document.getElementById('inp-email').value,
+                address: document.getElementById('inp-address').value,
+                dadName: document.getElementById('inp-dad-name').value,
+                dadJob: document.getElementById('inp-dad-job').value,
+                dadPhone: document.getElementById('inp-dad-phone').value,
+                momName: document.getElementById('inp-mom-name').value,
+                momJob: document.getElementById('inp-mom-job').value,
+                momPhone: document.getElementById('inp-mom-phone').value
+            };
+            currentUser.profile = newProfile;
+            let users = JSON.parse(localStorage.getItem(DB_USERS_KEY)) || [];
+            const index = users.findIndex(u => u.username === currentUser.username);
+            if (index !== -1) {
+                users[index] = currentUser;
+                localStorage.setItem(DB_USERS_KEY, JSON.stringify(users));
+                localStorage.setItem(DB_SESSION_KEY, JSON.stringify(currentUser));
+                alert("Đã lưu hồ sơ thành công!");
+                bootstrap.Modal.getInstance(document.getElementById('profileModal')).hide();
+            }
+        }
+
+        function showChangePassModal() { new bootstrap.Modal(document.getElementById('changePassModal')).show(); }
+        
+        function showSection(id) { 
+            document.querySelectorAll('.main-content').forEach(el => el.classList.add('hidden')); 
+            document.getElementById(id + '-section').classList.remove('hidden'); 
+            
+            if(id === 'register-course') {
+                // Auto fill registration form
+                document.getElementById('reg-course-name').value = currentUser.fullname;
+                document.getElementById('reg-course-mssv').value = currentUser.username;
+                const p = currentUser.profile || {};
+                if(p.email) document.getElementById('reg-course-email').value = p.email;
+                if(p.phone) document.getElementById('reg-course-phone').value = p.phone;
+            }
+            if(id === 'practice') loadPracticeQuestions(); 
+        }
+        
+        function submitCourseRegistration() {
+            alert("Đăng ký thành công! Thông tin đã được gửi về Văn phòng Khoa.");
+            showSection('review');
+        }
+
+        // --- PRACTICE SECTION ---
+        function loadPracticeQuestions() { 
+            const c = document.getElementById('practice-container'); c.innerHTML = ""; 
+            questionBank.forEach((q, i) => { 
+                c.innerHTML += `<div class="question-box"><h5 class="fw-bold text-primary">Câu ${i+1}: ${q.text}</h5><div class="mt-2">${q.options.map((o, idx) => `<button class="btn btn-outline-secondary m-1 rounded-pill px-3" onclick="check(this,${q.correct},${idx})">${o}</button>`).join('')}</div><div class="mt-2 fw-bold"></div></div>`; 
+            }); 
+        }
+        function check(btn, cor, sel) { 
+            const msg = btn.parentElement.nextElementSibling; 
+            const btns = btn.parentElement.querySelectorAll('button'); 
+            btns.forEach(b => b.disabled = true); 
+            if(sel === cor) { 
+                btn.classList.replace('btn-outline-secondary', 'btn-success'); 
+                msg.innerHTML = "<span class='text-success'><i class='fa-solid fa-check'></i> Chính xác!</span>"; 
+            } else { 
+                btn.classList.replace('btn-outline-secondary', 'btn-danger'); 
+                btns[cor].classList.replace('btn-outline-secondary', 'btn-success'); 
+                msg.innerHTML = "<span class='text-danger'><i class='fa-solid fa-xmark'></i> Sai rồi!</span>"; 
+            } 
+        }
+        
+        // --- EXAM SECTION (60 MINUTES) ---
+        function startExam() { 
+            document.getElementById('exam-intro').classList.add('hidden'); 
+            document.getElementById('exam-questions').classList.remove('hidden'); 
+            document.getElementById('submit-exam-btn').classList.remove('hidden'); 
+            const c = document.getElementById('exam-questions'); c.innerHTML = ""; 
+            
+            questionBank.forEach((q, i) => { 
+                c.innerHTML += `
+                <div class="question-box">
+                    <h5 class="fw-bold">Câu ${i+1}: ${q.text}</h5>
+                    ${q.options.map((o, idx) => `<div class="form-check"><input class="form-check-input" type="radio" name="q${q.id}" value="${idx}"><label class="form-check-label">${o}</label></div>`).join('')}
+                </div>`; 
+            }); 
+            
+            let t = 60 * 60; 
+            const d = document.getElementById('timer'); 
+            
+            timerInterval = setInterval(() => { 
+                t--; 
+                let m = Math.floor(t / 60);
+                let s = t % 60;
+                d.innerText = `${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+                
+                if(t<=0) { clearInterval(timerInterval); submitExam(); } 
+            }, 1000); 
+        }
+        
+        function submitExam() { 
+            clearInterval(timerInterval); let s = 0; 
+            questionBank.forEach(q => { 
+                const sel = document.querySelector(`input[name="q${q.id}"]:checked`); 
+                if(sel && parseInt(sel.value) === q.correct) s++; 
+            }); 
+            
+            document.getElementById('score-display').innerText = `${s}/${questionBank.length}`; 
+            document.getElementById('score-message').innerText = s >= 30 ? "Chúc mừng! Bạn đã hoàn thành bài thi." : "Bạn chưa đạt yêu cầu (Cần >30 câu)."; 
+            
+            new bootstrap.Modal(document.getElementById('result-modal')).show(); 
+            document.getElementById('submit-exam-btn').classList.add('hidden'); 
+        }
+    </script>
+</body>
+</html>

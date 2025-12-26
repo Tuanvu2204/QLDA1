@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Luyện Thi Online</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CẤU HÌNH CHUNG --- */
+        body { 
+            font-family: 'Segoe UI', sans-serif;
+            transition: background 0.5s ease;
+            min-height: 100vh;
+        }
+        .hidden { display: none !important; }
+
+        /* --- 1. GIAO DIỆN Đăng nhập  --- */
+        body.bg-cover {
+            background: url('Cover.png') no-repeat center center fixed; 
+            background-size: cover;
+        }
+        body.bg-cover::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.4); z-index: -1;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            color: white;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .glass-input {
+            background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white; border-radius: 30px; padding-left: 20px;
+        }
+        .glass-input::placeholder { color: rgba(255, 255, 255, 0.8); }
+        .glass-input:focus { background: rgba(255, 255, 255, 0.3); color: white; outline: none; box-shadow: none; }
+        
+        /* --- 2. GIAO DIỆN SAU KHI ĐĂNG NHẬP (STYLE LUYỆN THI 123) --- */
+        
+        /* Nền trời xanh hoạt hình */
+        body.bg-sky {
+            background-color: #A1F2F6; /* Màu xanh nhạt giống ảnh */
+            background-image: linear-gradient(to bottom, #A1F2F6 0%, #C8FAFC 100%);
+        }
+
+        /* Thanh Menu Đỏ Bo Tròn (Đặc trưng của Luyện Thi 123) */
+        .custom-navbar {
+            background-color: #EA4C4C; /* Màu đỏ cà chua */
+            border-radius: 50px; /* Bo tròn 2 đầu */
+            padding: 10px 20px;
+            margin-top: 20px;
+            box-shadow: 0 4px 0px #C0392B; /* Tạo khối 3D phía dưới */
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Đường viền nét đứt bên trong thanh menu */
+        .custom-navbar::after {
+            content: '';
+            position: absolute;
+            top: 5px; left: 5px; right: 5px; bottom: 5px;
+            border: 1px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 45px;
+            pointer-events: none;
+        }
+
+        .nav-item-custom {
+            color: white;
+            font-family: 'Fredoka', sans-serif; /* Font chữ bầu bĩnh */
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-decoration: none;
+            padding: 10px 25px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            z-index: 2; /* Nổi lên trên đường viền đứt */
+            transition: transform 0.2s;
+        }
+
+        .nav-item-custom:hover {
+            transform: scale(1.05);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Icon trong menu */
+        .nav-icon { font-size: 1.3rem; }
+
+        /* Mây trang trí (CSS clouds) */
+        .cloud {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 150px;
+            background: url('https://freepngimg.com/thumb/cloud/7-cloud-png-image.png') repeat-x bottom center;
+            background-size: contain;
+            opacity: 0.6; pointer-events: none; z-index: -1;
+        }
+
+        /* Style cho nội dung bên trong */
+        .main-container { max-width: 1000px; margin: 0 auto; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .question-box { background: #fff; padding: 25px; border-radius: 15px; border-bottom: 4px solid #ddd; margin-bottom: 20px; }
+        
+        /* Logo Center */
+        .logo-area { text-align: center; margin-bottom: 10px; }
+        .logo-text { font-family: 'Fredoka', sans-serif; font-size: 2.5rem; color: #EA4C4C; font-weight: bold; text-shadow: 2px 2px white; }
+        .slogan { color: #555; font-size: 0.9rem; margin-top: -5px; }
+
+    </style>
+</head>
+
+<body class="bg-cover">
+
+    <div id="auth-section" class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+        <div class="col-md-5 col-lg-4">
+            <div class="glass-card text-center">
+                <div class="mb-4">
+                    <img src="LogoNIIE.jpg" style="height: 80px;" class="mb-2 rounded-circle"> 
+                    <h4 class="fw-bold">Cổng Luyện Thi</h4>
+                </div>
+                
+                <div id="login-form">
+                    <div class="mb-3"><input type="text" id="login-username" class="form-control glass-input" placeholder="Tên đăng nhập/MSSV"></div>
+                    <div class="mb-3"><input type="password" id="login-password" class="form-control glass-input" placeholder="Mật khẩu"></div>
+                    <button class="btn btn-primary w-100 rounded-pill py-2 fw-bold" onclick="handleLogin()">ĐĂNG NHẬP</button>
+                    <p class="mt-3 small">Chưa có tài khoản? <a href="#" class="text-warning fw-bold text-decoration-none" onclick="toggleAuth()">Đăng ký ngay</a></p>
+                </div>
+
+                <div id="register-form" class="hidden">
+                    <div class="mb-3"><input type="text" id="reg-fullname" class="form-control glass-input" placeholder="Họ và Tên"></div>
+                    <div class="mb-3"><input type="text" id="reg-username" class="form-control glass-input" placeholder="Tên đăng nhập/MSSV"></div>
+                    <div class="mb-3"><input type="password" id="reg-password" class="form-control glass-input" placeholder="Mật khẩu mới"></div>
+                    <button class="btn btn-success w-100 rounded-pill py-2 fw-bold" onclick="handleRegister()">ĐĂNG KÝ</button>
+                    <p class="mt-3 small">Đã có tài khoản? <a href="#" class="text-warning fw-bold text-decoration-none" onclick="toggleAuth()">Quay lại</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-interface" class="hidden">
+        
+        <div class="container pt-3">
+            <div class="logo-area">
+                <div class="logo-text"><i class="fa-brands fa-pagelines text-success"></i> LUYỆN THI <span class="text-success">NIIE</span></div>
+                <div class="slogan">Học thật - Giỏi thật - Thi đậu thật</div>
+            </div>
+        
+            <div class="custom-navbar">
+                <a class="nav-item-custom" onclick="showSection('review')">
+                    <i class="fa-solid fa-briefcase nav-icon"></i> LỚP HỌC <i class="fa-solid fa-caret-down small ms-1"></i>
+                </a>
+                
+                <a class="nav-item-custom" onclick="showSection('practice')">
+                    <i class="fa-solid fa-stopwatch nav-icon"></i> KIỂM TRA <i class="fa-solid fa-caret-down small ms-1"></i>
+                </a>
+
+                <a class="nav-item-custom" onclick="showSection('exam')">
+                    <i class="fa-solid fa-trophy nav-icon"></i> THI ĐẤU
+                </a>
+
+                <a class="nav-item-custom" onclick="logout()">
+                    <i class="fa-solid fa-face-smile nav-icon"></i> <span id="user-display-name">CHÀO BẠN</span> <i class="fa-solid fa-caret-down small ms-1"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="main-container mt-4 px-3">
+            
+            <div id="review-section" class="main-content">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 p-3 text-center">
+                            <i class="fa-solid fa-book-open text-danger display-4 mb-3"></i>
+                            <h5 class="fw-bold text-danger">Tư Tưởng Hồ Chí Minh</h5>
+                            <a href="TTHCM.pdf" target="_blank" class="btn btn-outline-danger rounded-pill mt-3">Đọc Tài Liệu</a>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 p-3 text-center">
+                            <i class="fa-brands fa-html5 text-primary display-4 mb-3"></i>
+                            <h5 class="fw-bold text-primary">HTML5 & CSS3</h5>
+                            <button class="btn btn-outline-primary rounded-pill mt-3">Xem Bài Giảng</button>
+                        </div>
+                    </div>
+                     <div class="col-md-4 mb-4">
+                        <div class="card h-100 p-3 text-center">
+                            <i class="fa-solid fa-network-wired text-success display-4 mb-3"></i>
+                            <h5 class="fw-bold text-success">Mạng Máy Tính</h5>
+                            <button class="btn btn-outline-success rounded-pill mt-3">Xem Bài Giảng</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="practice-section" class="main-content hidden">
+                <div class="card p-4">
+                    <h3 class="text-center text-primary fw-bold mb-4"><i class="fa-solid fa-pen-to-square"></i> Luyện Tập Trắc Nghiệm</h3>
+                    <div id="practice-container"></div>
+                    <div class="text-center">
+                         <button class="btn btn-warning text-white fw-bold rounded-pill px-4 mt-3" onclick="loadPracticeQuestions()">Đổi Câu Hỏi Khác</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="exam-section" class="main-content hidden">
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="text-danger fw-bold m-0">THI ĐẤU</h3>
+                        <div class="bg-danger text-white px-3 py-2 rounded-pill fw-bold" id="timer">00:00</div>
+                    </div>
+
+                    <div id="exam-intro" class="text-center py-5">
+                        <i class="fa-solid fa-scroll text-warning display-1 mb-3"></i>
+                        <h4>Bài Thi Kết Thúc Học Phần</h4>
+                        <p>Thời gian: 60 giây | Số câu: 5</p>
+                        <button class="btn btn-danger btn-lg rounded-pill px-5 fw-bold shadow" onclick="startExam()">VÀO THI NGAY</button>
+                    </div>
+
+                    <div id="exam-questions" class="hidden"></div>
+                    <button id="submit-exam-btn" class="btn btn-primary w-100 rounded-pill fw-bold mt-4 hidden" onclick="submitExam()">NỘP BÀI</button>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="cloud"></div>
+    </div>
+
+    <div id="result-modal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <h3 class="text-primary fw-bold">KẾT QUẢ</h3>
+                <h1 class="display-3 fw-bold text-danger my-3" id="score-display"></h1>
+                <p class="lead" id="score-message"></p>
+                <button class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const DB_USERS_KEY = 'quiz_niie_users_v3'; 
+        const DB_SESSION_KEY = 'quiz_niie_session_v3'; 
+        
+        const questionBank = [
+            { id: 1, text: "Thẻ <a> dùng để làm gì?", options: ["Tạo bảng", "Tạo liên kết", "Chèn ảnh"], correct: 1 },
+            { id: 2, text: "CSS viết tắt của?", options: ["Cascading Style Sheets", "Style System", "Computer Style"], correct: 0 },
+            { id: 3, text: "Thẻ tạo danh sách có thứ tự?", options: ["<ul>", "<dl>", "<ol>"], correct: 2 },
+            { id: 4, text: "Đơn vị 'px' trong CSS là?", options: ["Phần trăm", "Pixel", "Point"], correct: 1 },
+            { id: 5, text: "Mã màu #FFF là màu gì?", options: ["Đen", "Đỏ", "Trắng"], correct: 2 }
+        ];
+
+        let timerInterval;
+
+        window.onload = function() {
+            const savedSession = localStorage.getItem(DB_SESSION_KEY);
+            if (savedSession) {
+                loginSuccess(JSON.parse(savedSession));
+            }
+        };
+
+        // --- XỬ LÝ GIAO DIỆN (CHUYỂN ĐỔI BACKGROUND) ---
+        function toggleAuth() {
+            document.getElementById('login-form').classList.toggle('hidden');
+            document.getElementById('register-form').classList.toggle('hidden');
+        }
+
+        function loginSuccess(userObj) {
+            // 1. Ẩn màn hình đăng nhập
+            document.getElementById('auth-section').classList.add('hidden');
+            
+            // 2. Hiện giao diện chính
+            document.getElementById('main-interface').classList.remove('hidden');
+            
+            // 3. ĐỔI BACKGROUND TỪ ẢNH CŨ SANG MÀU XANH TRỜI
+            document.body.classList.remove('bg-cover');
+            document.body.classList.add('bg-sky');
+
+            // 4. Hiển thị tên user trên Menu đỏ
+            // Cắt lấy tên đầu tiên nếu tên quá dài
+            let displayName = userObj.fullname.split(' ').pop(); 
+            document.getElementById('user-display-name').innerText = "CHÀO " + displayName.toUpperCase();
+            
+            showSection('review');
+        }
+
+        function logout() {
+            localStorage.removeItem(DB_SESSION_KEY);
+            
+            // Ẩn giao diện chính, hiện đăng nhập
+            document.getElementById('main-interface').classList.add('hidden');
+            document.getElementById('auth-section').classList.remove('hidden');
+            
+            // TRẢ VỀ BACKGROUND CŨ
+            document.body.classList.remove('bg-sky');
+            document.body.classList.add('bg-cover');
+            
+            document.getElementById('login-password').value = "";
+        }
+
+        // --- AUTH LOGIC (Đăng ký / Đăng nhập) ---
+        function handleRegister() {
+            const fullname = document.getElementById('reg-fullname').value.trim();
+            const user = document.getElementById('reg-username').value.trim();
+            const pass = document.getElementById('reg-password').value.trim();
+
+            if (!fullname || !user || !pass) { alert("Vui lòng nhập đủ thông tin!"); return; }
+
+            let users = JSON.parse(localStorage.getItem(DB_USERS_KEY)) || [];
+            if (users.find(u => u.username === user)) { alert("Tài khoản đã tồn tại!"); return; }
+
+            users.push({ fullname, username: user, password: pass });
+            localStorage.setItem(DB_USERS_KEY, JSON.stringify(users));
+            alert("Đăng ký thành công!");
+            toggleAuth();
+            document.getElementById('login-username').value = user;
+        }
+
+        function handleLogin() {
+            const userIn = document.getElementById('login-username').value.trim();
+            const passIn = document.getElementById('login-password').value.trim();
+            
+            let users = JSON.parse(localStorage.getItem(DB_USERS_KEY)) || [];
+            const validUser = users.find(u => u.username === userIn && u.password === passIn);
+
+            if (validUser) {
+                localStorage.setItem(DB_SESSION_KEY, JSON.stringify(validUser));
+                loginSuccess(validUser);
+            } else {
+                alert("Sai thông tin đăng nhập!");
+            }
+        }
+
+        // --- NAVIGATON & EXAM LOGIC ---
+        function showSection(id) {
+            document.querySelectorAll('.main-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(id + '-section').classList.remove('hidden');
+            if(id === 'practice') loadPracticeQuestions();
+        }
+
+        function loadPracticeQuestions() {
+            const c = document.getElementById('practice-container'); c.innerHTML = "";
+            questionBank.forEach((q, i) => {
+                c.innerHTML += `
+                <div class="question-box">
+                    <h5 class="fw-bold text-primary">Câu ${i+1}: ${q.text}</h5>
+                    <div class="mt-2">${q.options.map((o, idx) => 
+                        `<button class="btn btn-outline-secondary m-1 rounded-pill px-3" onclick="check(this,${q.correct},${idx})">${o}</button>`
+                    ).join('')}</div>
+                    <div class="mt-2 fw-bold"></div>
+                </div>`;
+            });
+        }
+        
+        function check(btn, cor, sel) {
+            const msg = btn.parentElement.nextElementSibling;
+            const btns = btn.parentElement.querySelectorAll('button');
+            btns.forEach(b => b.disabled = true);
+            if(sel === cor) {
+                btn.classList.replace('btn-outline-secondary', 'btn-success');
+                msg.innerHTML = "<span class='text-success'><i class='fa-solid fa-check'></i> Chính xác!</span>";
+            } else {
+                btn.classList.replace('btn-outline-secondary', 'btn-danger');
+                btns[cor].classList.replace('btn-outline-secondary', 'btn-success');
+                msg.innerHTML = "<span class='text-danger'><i class='fa-solid fa-xmark'></i> Sai rồi!</span>";
+            }
+        }
+
+        function startExam() {
+            document.getElementById('exam-intro').classList.add('hidden');
+            document.getElementById('exam-questions').classList.remove('hidden');
+            document.getElementById('submit-exam-btn').classList.remove('hidden');
+            
+            const c = document.getElementById('exam-questions'); c.innerHTML = "";
+            questionBank.forEach((q, i) => {
+                c.innerHTML += `
+                <div class="question-box">
+                    <h5 class="fw-bold">Câu ${i+1}: ${q.text}</h5>
+                    ${q.options.map((o, idx) => `<div class="form-check"><input class="form-check-input" type="radio" name="q${q.id}" value="${idx}"><label class="form-check-label">${o}</label></div>`).join('')}
+                </div>`;
+            });
+
+            let t = 60;
+            const d = document.getElementById('timer');
+            d.innerText = "01:00";
+            timerInterval = setInterval(() => {
+                t--;
+                d.innerText = `00:${t<10?'0':''}${t}`;
+                if(t<=0) { clearInterval(timerInterval); submitExam(); }
+            }, 1000);
+        }
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            let s = 0;
+            questionBank.forEach(q => {
+                const sel = document.querySelector(`input[name="q${q.id}"]:checked`);
+                if(sel && parseInt(sel.value) === q.correct) s++;
+            });
+            document.getElementById('score-display').innerText = `${s}/${questionBank.length}`;
+            document.getElementById('score-message').innerText = s>=3 ? "Chúc mừng! Bạn đã đậu." : "Hãy cố gắng lần sau!";
+            new bootstrap.Modal(document.getElementById('result-modal')).show();
+            document.getElementById('submit-exam-btn').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
